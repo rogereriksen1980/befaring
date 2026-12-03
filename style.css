@@ -1,0 +1,91 @@
+:root{
+  --bg:#ffffff; --fg:#17201b; --muted:#5d6b63; --line:#dfe5e1;
+  --accent:#1f6f4a; --accent-fg:#fff; --danger:#b3261e; --panel:#fff;
+  --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--fg);-webkit-text-size-adjust:100%}
+#map{position:fixed;inset:0;background:#e8ece9}
+button,select,input{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 12px;min-height:44px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent);font-weight:600}
+button.danger{color:var(--danger);border-color:#e8c4c1}
+button.link{border:0;background:none;color:var(--accent);padding:0 4px;min-height:0;text-decoration:underline}
+button.wide{width:100%;margin-top:8px}
+button:active{filter:brightness(.92)}
+.muted{color:var(--muted)} .small{font-size:13px;line-height:1.4}
+
+#topbar{position:fixed;top:calc(8px + var(--safe-t));left:8px;right:64px;display:flex;gap:6px;flex-wrap:wrap;z-index:500;pointer-events:none}
+#topbar span{pointer-events:auto;background:var(--panel);border-radius:8px;padding:4px 8px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+#topbar span:empty{display:none}
+#gpsStatus.ok{color:var(--accent)} #gpsStatus.bad{color:var(--danger)} #gpsStatus.mid{color:#a26200}
+#calStatus{color:#6b3fa0;font-weight:600}
+
+#fab{position:fixed;top:calc(8px + var(--safe-t));right:8px;display:flex;flex-direction:column;gap:6px;z-index:500}
+#fab button{width:46px;height:46px;padding:0;font-size:22px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#btnFollow.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+#panel{position:fixed;left:0;right:0;bottom:0;z-index:600;background:var(--panel);border-radius:14px 14px 0 0;
+  box-shadow:0 -2px 12px rgba(0,0,0,.18);padding:10px 12px calc(10px + var(--safe-b))}
+#panel .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#sys{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff;max-width:65%}
+#acc{font-size:13px}
+.coords,.hrow{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin-top:6px}
+.coords label,.hrow label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.coords b{font-size:21px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hrow b{font-size:17px;font-variant-numeric:tabular-nums}
+.btns{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+.btns button{padding:8px 2px;font-size:13px}
+
+#tgt{margin-top:8px;border:1px solid #cdb8e6;background:#f6f1fc;border-radius:10px;padding:6px 10px}
+.tgtHead{display:flex;justify-content:space-between;font-size:13px}
+.tgtBody{display:flex;gap:12px;align-items:center}
+.arrowWrap{width:44px;height:44px;border-radius:50%;background:#6b3fa0;display:flex;align-items:center;justify-content:center}
+#tgtArrow{color:#fff;font-size:26px;font-weight:700;transition:transform .3s}
+.big{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:900}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:1000;background:#fff;border-radius:16px 16px 0 0;max-height:88vh;overflow:auto;
+  padding:14px 16px calc(14px + var(--safe-b));box-shadow:0 -4px 20px rgba(0,0,0,.25)}
+.sheet h2{margin:0 0 8px;font-size:19px}
+.sheet label{display:block;margin:10px 0 0;font-size:14px;color:var(--muted)}
+.sheet label input,.sheet label select{display:block;width:100%;margin-top:4px;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;color:var(--fg);background:#fff}
+.sheet label.chk{display:flex;gap:10px;align-items:center;color:var(--fg);font-size:16px;margin:12px 0}
+.sheet label.chk input{width:22px;height:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sheetBtns{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.sheetBtns.wrap{flex-wrap:wrap}
+.box{background:#f3f6f4;border-radius:8px;padding:8px 10px;margin:8px 0}
+.filebtn{display:inline-block!important;background:var(--accent);color:#fff!important;padding:12px 16px;border-radius:10px;margin-top:12px!important;font-weight:600}
+.filebtn input{display:none!important}
+.progress{position:relative;height:28px;background:#eef2ef;border-radius:8px;margin-top:12px;overflow:hidden}
+.progress div{position:absolute;left:0;top:0;bottom:0;width:0;background:#a9d8bf;transition:width .2s linear}
+.progress span{position:relative;display:block;text-align:center;line-height:28px;font-size:13px}
+
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list li{border-bottom:1px solid var(--line);padding:8px 0;display:flex;gap:8px;align-items:center}
+.list li .grow{flex:1;min-width:0}
+.list li .t{font-weight:600}
+.list li .s{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.list li button{min-height:36px;padding:4px 10px;font-size:13px}
+
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(220px + var(--safe-b));z-index:2000;background:#17201b;color:#fff;
+  padding:10px 14px;border-radius:10px;font-size:14px;max-width:90vw;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+
+/* Kart-elementer */
+.me-dot{width:18px;height:18px;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25),0 1px 4px rgba(0,0,0,.4)}
+.me-dot.cal{background:#6b3fa0}
+.pt-lbl{background:rgba(255,255,255,.85);border:0;box-shadow:none;padding:0 3px;font-size:11px;font-weight:600}
+.pt-lbl::before{display:none}
+.area-lbl,.txt-lbl{width:0!important;height:0!important}
+.area-lbl span,.txt-lbl span{display:inline-block;white-space:nowrap;transform:translate(-50%,-50%);font-size:12px;font-weight:700;color:#111;
+  text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none}
+.txt-lbl span{font-weight:500;font-style:italic;font-size:11px}
+.leaflet-popup-content{margin:10px 12px;font-size:13px;line-height:1.45}
+.pop table{border-collapse:collapse}
+.pop td{padding:1px 6px 1px 0;vertical-align:top}
+.pop td:first-child{color:var(--muted)}
+.pop .pb{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pop .pb button{min-height:32px;padding:4px 8px;font-size:12px}
+.leaflet-control-attribution{font-size:9px}
+.leaflet-bottom{bottom:var(--panelH,230px)}

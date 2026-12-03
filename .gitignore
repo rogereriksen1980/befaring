@@ -1,0 +1,13 @@
+# Lokale verktøyinnstillinger
+.claude/
+
+# Prosjektdata skal ikke publiseres (repoet er offentlig)
+*.sos
+*.kof
+!eksempler/*.sos
+!eksempler/*.kof
+
+# System
+Thumbs.db
+desktop.ini
+~$*

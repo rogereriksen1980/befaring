@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1f3a2c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Befaring – eiendom og høyde</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/proj4@2.11.0/dist/proj4.js"></script>
+</head>
+<body>
+<div id="map"></div>
+
+<!-- Knapper oppe til høyre -->
+<div id="fab">
+  <button id="btnFollow" class="on" title="Følg min posisjon">◎</button>
+  <button id="btnZoomIn" title="Zoom inn">+</button>
+  <button id="btnZoomOut" title="Zoom ut">−</button>
+</div>
+
+<!-- Statuslinje oppe -->
+<div id="topbar">
+  <span id="gpsStatus" class="bad">GPS: venter…</span>
+  <span id="calStatus"></span>
+</div>
+
+<!-- Hovedpanel nede -->
+<div id="panel">
+  <div class="row">
+    <select id="sys" aria-label="Koordinatsystem"></select>
+    <span id="acc" class="muted"></span>
+  </div>
+  <div class="coords" id="coords" title="Trykk for å kopiere">
+    <div><label id="lblN">N</label><b id="cn">–</b></div>
+    <div><label id="lblE">Ø</label><b id="ce">–</b></div>
+  </div>
+  <div class="hrow">
+    <div><label>Terreng NN2000</label><b id="hdtm">–</b></div>
+    <div><label id="lblHgps">GPS-høyde (rå)</label><b id="hgps">–</b></div>
+  </div>
+  <div id="tgt" hidden>
+    <div class="tgtHead"><span>Mål: <b id="tgtName"></b></span><button id="btnTgtClear" class="link">fjern</button></div>
+    <div class="tgtBody">
+      <div class="arrowWrap"><div id="tgtArrow">↑</div></div>
+      <div>
+        <div class="big" id="tgtDist">–</div>
+        <div id="tgtDelta" class="muted"></div>
+      </div>
+    </div>
+  </div>
+  <div class="btns">
+    <button id="btnSave" class="primary">📍 Lagre</button>
+    <button id="btnCal">🎯 Kalibrer</button>
+    <button id="btnFiles">📂 Filer</button>
+    <button id="btnList">☰ Punkter</button>
+    <button id="btnMore">⋯</button>
+  </div>
+</div>
+
+<!-- ============ Ark (modaler) ============ -->
+<div id="sheetBg" hidden></div>
+
+<section class="sheet" id="shSave" hidden>
+  <h2>Lagre punkt</h2>
+  <label>Navn <input id="svName" autocomplete="off"></label>
+  <label>Merknad <input id="svNote" autocomplete="off" placeholder="f.eks. grensemerke, bolt i fjell"></label>
+  <label>Midling av GPS
+    <select id="svAvg">
+      <option value="0">Ingen – lagre nå</option>
+      <option value="5">5 sekunder</option>
+      <option value="10" selected>10 sekunder</option>
+      <option value="30">30 sekunder</option>
+      <option value="60">60 sekunder</option>
+    </select>
+  </label>
+  <div class="progress" id="svProg" hidden><div></div><span></span></div>
+  <div class="sheetBtns">
+    <button data-close>Avbryt</button>
+    <button id="svGo" class="primary">Lagre</button>
+  </div>
+</section>
+
+<section class="sheet" id="shCal" hidden>
+  <h2>Lokal kalibrering</h2>
+  <p class="muted small">Stå på et kjent punkt (f.eks. grensemerke, fastmerke eller punkt fra SOSI-fil). Skriv inn fasit i valgt koordinatsystem. Appen midler GPS-en og beregner en forskyvning som brukes på alle målinger etterpå. Gjelder lokalt (noen hundre meter) og bør gjentas jevnlig – GPS-feilen endrer seg over tid.</p>
+  <div id="calCur" class="box"></div>
+  <div class="grid2">
+    <label><span id="calLblN">N</span> <input id="calN" inputmode="decimal" autocomplete="off"></label>
+    <label><span id="calLblE">Ø</span> <input id="calE" inputmode="decimal" autocomplete="off"></label>
+  </div>
+  <label>Høyde NN2000 (valgfritt) <input id="calH" inputmode="decimal" autocomplete="off"></label>
+  <button id="calUseDtm" class="link" style="margin-top:6px">Bruk terrenghøyde (DTM) der jeg står</button>
+  <p class="muted small">Tom N/Ø = kun høyde kalibreres. Tom høyde = kun grunnriss. Høyden gjelder bakken/punktet: hold telefonen likt (f.eks. i brysthøyde) når du kalibrerer og når du måler. Terrenghøyde egner seg bare på åpen, flat mark.</p>
+  <label>Midling
+    <select id="calAvg">
+      <option value="10">10 sekunder</option>
+      <option value="30" selected>30 sekunder</option>
+      <option value="60">60 sekunder</option>
+    </select>
+  </label>
+  <div class="progress" id="calProg" hidden><div></div><span></span></div>
+  <div class="sheetBtns">
+    <button id="calReset" class="danger">Nullstill</button>
+    <button data-close>Lukk</button>
+    <button id="calGo" class="primary">Mål og kalibrer</button>
+  </div>
+</section>
+
+<section class="sheet" id="shFiles" hidden>
+  <h2>Kartfiler</h2>
+  <p class="muted small">SOSI (.sos), KOF (.kof), GeoJSON eller CSV (navn;N;Ø;H). Koordinatsystem leses fra filen der det er oppgitt – overstyr ved behov.</p>
+  <label>Koordinatsystem for filen
+    <select id="fileSys"></select>
+  </label>
+  <label class="filebtn">Velg fil…<input type="file" id="fileIn" multiple></label>
+  <div id="fileMsg" class="muted small"></div>
+  <ul id="fileList" class="list"></ul>
+  <div class="sheetBtns"><button data-close>Lukk</button></div>
+</section>
+
+<section class="sheet" id="shList" hidden>
+  <h2>Lagrede punkter</h2>
+  <ul id="ptList" class="list"></ul>
+  <div class="sheetBtns wrap">
+    <button id="exCsv">Eksporter CSV</button>
+    <button id="exSos">Eksporter SOSI</button>
+    <button id="exKof">Eksporter KOF</button>
+    <button id="exGeo">Eksporter GeoJSON</button>
+    <button id="ptClear" class="danger">Slett alle</button>
+    <button data-close>Lukk</button>
+  </div>
+</section>
+
+<section class="sheet" id="shMore" hidden>
+  <h2>Mer</h2>
+  <label class="chk"><input type="checkbox" id="optWake"> Hold skjermen våken</label>
+  <label class="chk"><input type="checkbox" id="optMatr" checked> Vis eiendomsgrenser (matrikkelkart)</label>
+  <label class="chk"><input type="checkbox" id="optBygg"> Vis bygninger (matrikkel)</label>
+  <label class="chk"><input type="checkbox" id="optLabels" checked> Vis navn på punkter fra fil</label>
+  <label>Bakgrunnskart
+    <select id="optBase">
+      <option value="topo">Topografisk</option>
+      <option value="topograatone">Gråtone</option>
+      <option value="toporaster">Topo raster</option>
+      <option value="foto">Flyfoto</option>
+    </select>
+  </label>
+  <button id="btnHere" class="wide">Hvilken eiendom står jeg på?</button>
+  <div id="hereOut" class="box small" hidden></div>
+  <p class="muted small">Kartdata © Kartverket / Geonorge. Høyder fra Kartverkets terrengmodell (DTM, NN2000). Eiendomsgrenser fra matrikkelen har varierende nøyaktighet – sjekk nøyaktighetsklasse, og bruk landmåler ved tvil.</p>
+  <div class="sheetBtns"><button data-close>Lukk</button></div>
+</section>
+
+<div id="toast" hidden></div>
+
+<script src="sosi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

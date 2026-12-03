@@ -1,0 +1,11 @@
+{
+  "name": "Befaring – eiendom og høyde",
+  "short_name": "Befaring",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1f3a2c",
+  "theme_color": "#1f3a2c",
+  "lang": "no",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
