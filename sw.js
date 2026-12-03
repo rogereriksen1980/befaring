@@ -1,5 +1,5 @@
 // Service worker: appen (skallet) virker også med dårlig dekning. Kart og høyde krever nett.
-const CACHE = 'befaring-v2';
+const CACHE = 'befaring-v3';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'sosi.js', 'manifest.webmanifest', 'icon.svg',
   'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
   'https://unpkg.com/proj4@2.11.0/dist/proj4.js'];

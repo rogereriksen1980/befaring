@@ -85,7 +85,13 @@ button:active{filter:brightness(.92)}
 .pop table{border-collapse:collapse}
 .pop td{padding:1px 6px 1px 0;vertical-align:top}
 .pop td:first-child{color:var(--muted)}
+.pop .pt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:250px}
+.pop .pc{font-variant-numeric:tabular-nums;font-size:14px;margin-top:2px}
+.pop .ph{font-size:12px;color:var(--muted)}
+.pop .ph b{color:var(--fg)}
+.pop .more{max-height:40vh;overflow:auto;margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
 .pop .pb{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.pop .pb button{min-height:32px;padding:4px 8px;font-size:12px}
+.pop .pb button{flex:1 1 auto;min-height:32px;padding:4px 5px;font-size:12px}
+.leaflet-popup-content{margin:8px 10px}
 .leaflet-control-attribution{font-size:9px}
 .leaflet-bottom{bottom:var(--panelH,230px)}

@@ -461,21 +461,31 @@ function openInfo(latlng, o = {}) {
   const lat = latlng.lat, lon = latlng.lng;
   const c = toSys(lat, lon, S.sys);
   const div = document.createElement('div'); div.className = 'pop';
-  let rows = `<tr><td>${SYS[S.sys].geo ? 'Bredde' : 'N'}</td><td><b>${fmtC(c.n, S.sys)}</b></td></tr><tr><td>${SYS[S.sys].geo ? 'Lengde' : 'Ø'}</td><td><b>${fmtC(c.e, S.sys)}</b></td></tr>`;
+  const g = SYS[S.sys].geo;
+  // «Mer»-delen: alt utover koordinat, høyde og eiendom
+  let rows = '';
   if (o.fileSys && o.fileSys !== S.sys && o.fileNE) rows += `<tr><td>${SYS[o.fileSys].short}</td><td>${fmtC(o.fileNE[0], o.fileSys)} / ${fmtC(o.fileNE[1], o.fileSys)}</td></tr>`;
-  if (o.h != null) rows += `<tr><td>${esc(o.hLabel || 'Høyde (fil)')}</td><td><b>${o.h.toFixed(2)} m</b></td></tr>`;
-  rows += `<tr><td>Terreng</td><td class="q-dtm">henter…</td></tr><tr><td>Eiendom</td><td class="q-eid">henter…</td></tr>`;
+  rows += `<tr><td>Eiendom</td><td class="q-eidfull">henter…</td></tr>`;
   if (S.pos) rows += `<tr><td>Fra meg</td><td>${distM(S.pos, { lat, lon }).toFixed(2)} m</td></tr>`;
   Object.entries(o.extra || {}).forEach(([k, v]) => rows += `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`);
-  const attrs = Object.entries(o.attrs || {}).slice(0, 15).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
-  div.innerHTML = (o.title ? `<b>${esc(o.title)}</b>${o.sub ? ' <span class="muted">' + esc(o.sub) + '</span>' : ''}` : '<b>Punkt i kartet</b>') +
-    `<table>${rows}${attrs}</table><div class="pb">
-      <button data-a="tgt">Sett som mål</button><button data-a="cal">Kalibrer her</button>
-      ${o.title ? '' : '<button data-a="save">Lagre punkt</button>'}<button data-a="copy">Kopier</button></div>`;
+  rows += Object.entries(o.attrs || {}).slice(0, 15).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+  const full = LS.get('optTap', 'compact') === 'full';
+  div.innerHTML =
+    `<div class="pt">${o.title ? `<b>${esc(o.title)}</b>${o.sub ? ' <span class="muted">' + esc(o.sub) + '</span>' : ''}` : '<b>Punkt i kartet</b>'}</div>` +
+    `<div class="pc">${g ? '' : 'N '}<b>${fmtC(c.n, S.sys)}</b>&nbsp; ${g ? '' : 'Ø '}<b>${fmtC(c.e, S.sys)}</b></div>` +
+    `<div class="ph">${o.h != null ? `H <b>${o.h.toFixed(2)}</b> · ` : ''}Terreng <span class="q-dtm">…</span> · <span class="q-eid">…</span></div>` +
+    `<div class="more"${full ? '' : ' hidden'}><table>${rows}</table></div>` +
+    `<div class="pb"><button data-a="tgt">Mål</button><button data-a="cal">Kalibrer</button>` +
+    `${o.title ? '' : '<button data-a="save">Lagre</button>'}<button data-a="copy">Kopier</button>` +
+    `<button data-a="more">${full ? 'Mindre ▴' : 'Mer ▾'}</button></div>`;
   const name = o.title || `${fmtC(c.n, S.sys)} / ${fmtC(c.e, S.sys)}`;
-  let dtmZ = null;
+  let dtmZ = null, popup;
   div.onclick = e => {
     const a = e.target.dataset.a; if (!a) return;
+    if (a === 'more') {
+      const m = div.querySelector('.more'); m.hidden = !m.hidden;
+      e.target.textContent = m.hidden ? 'Mer ▾' : 'Mindre ▴'; popup.update(); return;
+    }
     if (a === 'tgt') setTarget({ name, lat, lon, h: o.h != null ? o.h : dtmZ });
     if (a === 'cal') { map.closePopup(); openCal({ n: c.n, e: c.e, h: o.h, name: o.title }); }
     if (a === 'copy') copyText(`N ${fmtC(c.n, S.sys)}  Ø ${fmtC(c.e, S.sys)}${o.h != null ? '  H ' + o.h.toFixed(2) : ''}`);
@@ -485,11 +495,15 @@ function openInfo(latlng, o = {}) {
       savePoints(); renderPoints(); map.closePopup(); toast('Lagret ' + nm);
     }
   };
-  L.popup({ maxWidth: 300, autoPanPaddingTopLeft: [10, 50], autoPanPaddingBottomRight: [64, $('panel').offsetHeight + 10] }).setLatLng(latlng).setContent(div).openOn(map);
+  popup = L.popup({ maxWidth: 290, minWidth: 262, autoPanPaddingTopLeft: [10, 50], autoPanPaddingBottomRight: [64, $('panel').offsetHeight + 10] }).setLatLng(latlng).setContent(div).openOn(map);
   hoyde(lat, lon).then(r => { dtmZ = r && r.z; div.querySelector('.q-dtm').textContent = dtmText(r); }).catch(() => div.querySelector('.q-dtm').textContent = 'feil');
-  eiendom(lat, lon).then(l => div.querySelector('.q-eid').innerHTML = eiendomHTML(l)).catch(() => div.querySelector('.q-eid').textContent = 'feil');
+  eiendom(lat, lon).then(l => {
+    const seen = [...new Set(l.map(e => e.matrikkelnummertekst).filter(Boolean))];
+    div.querySelector('.q-eid').textContent = seen.length ? seen.join(', ') : 'ingen eiendom';
+    div.querySelector('.q-eidfull').innerHTML = eiendomHTML(l); popup.update();
+  }).catch(() => { div.querySelector('.q-eid').textContent = ''; div.querySelector('.q-eidfull').textContent = 'feil'; });
 }
-map.on('click', e => openInfo(e.latlng));
+map.on('click', e => { if (LS.get('optTap', 'compact') !== 'none') openInfo(e.latlng); });
 
 // ------------------------------------------------------------------ Filer (SOSI / GeoJSON / CSV), lagres i IndexedDB
 const DB = {
@@ -697,6 +711,8 @@ $('btnMore').onclick = () => { $('hereOut').hidden = true; openSheet('shMore'); 
 $('optBase').value = baseKey;
 $('optBase').onchange = () => { map.removeLayer(BASES[baseKey]); baseKey = $('optBase').value; BASES[baseKey].addTo(map); BASES[baseKey].bringToBack(); LS.set('base', baseKey); };
 ['optMatr', 'optBygg'].forEach(id => { $(id).checked = LS.get(id, id === 'optMatr'); $(id).onchange = () => { LS.set(id, $(id).checked); syncMatr(); }; });
+$('optTap').value = LS.get('optTap', 'compact');
+$('optTap').onchange = () => { LS.set('optTap', $('optTap').value); map.closePopup(); };
 $('optLabels').checked = LS.get('optLabels', true);
 $('optLabels').onchange = () => { LS.set('optLabels', $('optLabels').checked); FILES.forEach(f => { fileGroup.removeLayer(f.layer); map.removeLayer(f.detail); Object.assign(f, buildLayer(f.rec)); showFile(f, f.rec.visible !== false); }); };
 let wakeLock = null;
